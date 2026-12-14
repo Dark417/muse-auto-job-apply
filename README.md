@@ -178,6 +178,19 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 
 - 电脑保持开机。插件会在上传简历时自动点 **Allow once** / **Allow**，你不用守着点。
 
+- **Mac 版（`muse-auto-allow-mac (deprecated)/`）已经不用了，全部改用 Chrome 插件。** Mac 文件夹留着只是存档，不要再装。
+
+**Chrome 插件和 Needs approval 怎么配合：**
+
+- 插件打开着，Muse 在后台投递。
+- 网页上如果出现 **Needs approval**，点 **Review**。
+- 点完以后，右边会出现一个面板。
+- 点面板上第二个小图标，就是那个**小盾牌**。
+- 停在小盾牌这一页就行了，不用再点别的。
+- 之后新的 approval 会出现在这里，插件会自动点允许，投递不会卡住等你。
+
+![Needs approval 右边面板，停在小盾牌这一页](docs/needs-approval-panel.png)
+
 **第 5 步：放着让它跑**
 
 - Muse 会按短周期一直找职位、投递，你不用守着看。

@@ -178,6 +178,19 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 
 - Keep the computer powered on. The extension auto-clicks **Allow once** / **Allow** on resume uploads, so you don't have to sit there clicking.
 
+- **The Mac version (`muse-auto-allow-mac (deprecated)/`) is no longer used. Everything runs on the Chrome extension now.** The Mac folder stays in the repo as an archive only — don't install it.
+
+**How the Chrome extension works with Needs approval:**
+
+- Keep the extension on while Muse applies in the background.
+- If **Needs approval** appears on the web page, click **Review**.
+- A panel then opens on the right side.
+- Click the second small icon in that panel — the **shield**.
+- Just stay on that shield tab. Nothing else to click.
+- New approvals show up there, the extension allows them automatically, and applying never stalls waiting for you.
+
+![Needs approval right-side panel, staying on the shield tab](docs/needs-approval-panel.png)
+
 **Step 5: let it run**
 
 - Muse keeps finding roles and applying on a short cycle. You don't need to watch it.
