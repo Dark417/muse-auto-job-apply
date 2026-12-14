@@ -189,7 +189,7 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 - 停在小盾牌这一页就行了，不用再点别的。
 - 之后新的 approval 会出现在这里，插件会自动点允许，投递不会卡住等你。
 
-![Needs approval 右边面板，停在小盾牌这一页](docs/needs-approval-panel.png)
+![Needs approval 右边面板，停在小盾牌这一页](docs/needs-approval-panel.jpg)
 
 **第 5 步：放着让它跑**
 

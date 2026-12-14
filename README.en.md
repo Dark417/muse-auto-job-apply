@@ -189,7 +189,7 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 - Just stay on that shield tab. Nothing else to click.
 - New approvals show up there, the extension allows them automatically, and applying never stalls waiting for you.
 
-![Needs approval right-side panel, staying on the shield tab](docs/needs-approval-panel.png)
+![Needs approval right-side panel, staying on the shield tab](docs/needs-approval-panel.jpg)
 
 **Step 5: let it run**
 
