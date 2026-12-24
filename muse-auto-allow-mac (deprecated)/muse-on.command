@@ -11,7 +11,7 @@ fi
 open -n "$APP"
 sleep 2
 if pgrep -f "$PAT" >/dev/null; then
-  osascript -e 'display notification "Checking Muse every 2 minutes." with title "MuseAutoAllow started"'
+  osascript -e 'display notification "Checking Muse every 10 seconds." with title "MuseAutoAllow started"'
 else
   osascript -e 'display alert "MuseAutoAllow failed to start" message "Check muse-autoallow.log in the app folder." as critical'
 fi

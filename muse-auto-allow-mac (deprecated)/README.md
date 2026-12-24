@@ -4,7 +4,7 @@
 
 一个在后台运行的小 Mac 应用。Muse 桌面应用请求批准时（比如上传简历），它会自动点 **Allow**。
 
-- 每 **2 分钟**检查一次，把所有待批准的请求都点掉，每次间隔 2 秒。
+- 每 **10 秒**检查一次，把所有待批准的请求都点掉，每次间隔 2 秒。
 - 它通过 macOS 的辅助功能读 Muse 的界面，不会动你的鼠标，也不截图。
 - ⚠️ 它会批准**所有**请求，不只是上传。只想批准上传，见下面"自定义"。
 
@@ -41,7 +41,7 @@
 
 ## 确认在工作
 
-- 看日志：`tail -f muse-autoallow.log`。有请求时，2 分钟内会出现 `Allow pressed (ok): …`。
+- 看日志：`tail -f muse-autoallow.log`。有请求时，10 秒左右会出现 `Allow pressed (ok): …`。
 - 只跑一轮：`open -W -n ./MuseAutoAllow.app --args --once`
 
 ## 常见问题
@@ -58,7 +58,7 @@
 
 改 `MuseAutoAllow.swift`，再运行 `./build.sh`，然后重新给一次辅助功能权限：
 
-- 开头的 `interval`（检查间隔，默认 120 秒）、`clickDelay`（每次点击间隔）、`maxClicksPerPass`（每轮最多点几个）。
+- 开头的 `interval`（检查间隔，默认 10 秒）、`clickDelay`（每次点击间隔）、`maxClicksPerPass`（每轮最多点几个）。
 - 只批准上传：在 `pass()` 里 `let (btn, title) = found[0]` 下面加一行 `if !title.lowercased().contains("upload") { break }`。排在最上面的非上传请求会停在那里等你处理。
 - 如果你的 Muse 版本 bundle ID 不同，改 `fallbackBundleID`（应用会先按名字 "Muse" 查找）。
 
@@ -70,7 +70,7 @@
 
 A small Mac app that runs in the background. When the Muse desktop app asks for approval (for example, to upload your resume), it clicks **Allow** for you.
 
-- Checks every **2 minutes** and approves every waiting request, 2 seconds apart.
+- Checks every **10 seconds** and approves every waiting request, 2 seconds apart.
 - Reads Muse's screen through macOS Accessibility. It doesn't move your mouse or take screenshots.
 - ⚠️ It approves **every** request, not just uploads. To approve only uploads, see "Customize".
 
@@ -107,7 +107,7 @@ Keep it plugged in with the lid open (or closed with an external monitor). This 
 
 ## Check it's working
 
-- Watch the log: `tail -f muse-autoallow.log`. When a request is waiting, you'll see `Allow pressed (ok): …` within 2 minutes.
+- Watch the log: `tail -f muse-autoallow.log`. When a request is waiting, you'll see `Allow pressed (ok): …` within about 10 seconds.
 - Run one pass only: `open -W -n ./MuseAutoAllow.app --args --once`
 
 ## Common problems
@@ -124,6 +124,6 @@ Keep it plugged in with the lid open (or closed with an external monitor). This 
 
 Edit `MuseAutoAllow.swift`, run `./build.sh`, then give the Accessibility permission again:
 
-- `interval` (time between checks, default 120 seconds), `clickDelay` (time between clicks) and `maxClicksPerPass` (most clicks per check) are at the top.
+- `interval` (time between checks, default 10 seconds), `clickDelay` (time between clicks) and `maxClicksPerPass` (most clicks per check) are at the top.
 - To approve only uploads: in `pass()`, below `let (btn, title) = found[0]`, add `if !title.lowercased().contains("upload") { break }`. A non-upload request at the top then waits for you.
 - If your Muse build has a different bundle ID, change `fallbackBundleID` (the app looks for "Muse" by name first).

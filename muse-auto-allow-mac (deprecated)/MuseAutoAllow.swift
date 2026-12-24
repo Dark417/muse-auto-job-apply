@@ -3,12 +3,12 @@ import ApplicationServices
 
 // Clicks "Allow" on every Muse approval prompt via the macOS Accessibility API
 // (no mouse movement, no screenshots). Usage:
-//   MuseAutoAllow            run forever, one pass every 2 minutes
+//   MuseAutoAllow            run forever, one pass every 10 seconds
 //   MuseAutoAllow --once     single pass, then exit
 //   MuseAutoAllow --dump     print Muse's accessibility tree (for debugging)
 
 let fallbackBundleID = "com.meta.endo"   // Muse's bundle ID; the app is also looked up by name
-let interval: TimeInterval = 120
+let interval: TimeInterval = 10
 let clickDelay: TimeInterval = 2
 let maxClicksPerPass = 30
 

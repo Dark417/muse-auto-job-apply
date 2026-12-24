@@ -62,11 +62,26 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const randomDelay = () => delayMinMs + Math.random() * (delayMaxMs - delayMinMs);
   const text = (el) => (el.innerText || el.textContent || "").trim();
+  const label = (el) => [text(el), el.getAttribute && el.getAttribute("aria-label"), el.getAttribute && el.getAttribute("title"), el.value]
+    .filter(Boolean).map((x) => String(x).replace(/\s+/g, " ").trim()).find((x) => /^allow\b/i.test(x)) || "";
+  const anyLabel = (el) => [text(el), el.getAttribute && el.getAttribute("aria-label"), el.getAttribute && el.getAttribute("title"), el.value]
+    .filter(Boolean).map((x) => String(x).replace(/\s+/g, " ").trim()).find(Boolean) || "";
+  const allButtons = (root) =>
+    [...root.querySelectorAll("button, [role=button], a, input[type=button], input[type=submit]")]
+      .filter((b) => !b.disabled && b.getAttribute("aria-disabled") !== "true"
+        && (b.offsetParent !== null || b.getClientRects().length > 0));
   // Site-access cards say "Allow"; upload cards in the web app say "Allow once",
   // which always comes with a dropdown holding "Always allow" (used instead).
+  // Loosened 1.4.0: any short button label starting with "Allow" counts
+  // ("Allow", "Allow once", "Allow computer control", ...), not just the
+  // exact two wordings. Card titles vary (e.g. Computer Control), so the
+  // button text is the signal, not the card heading.
+  // 1.5.0: "Allow xxx" always matches — any label starting with Allow
+  // ("Allow", "Allow once", "Allow for this task", "Allow computer
+  // control", ...), any case, from visible text, aria-label, title, or value.
   const allowButtons = (root) =>
-    [...root.querySelectorAll("button, [role=button]")].filter(
-      (b) => /^Allow( once)?$/.test(text(b)) && !b.disabled && b.getAttribute("aria-disabled") !== "true");
+    [...root.querySelectorAll("button, [role=button], a, input[type=button], input[type=submit]")].filter(
+      (b) => /^allow\b/i.test(label(b)) && label(b).length < 80 && !b.disabled && b.getAttribute("aria-disabled") !== "true");
 
   // Search only inside the "Needs review" section. Muse labels it
   // aria-label="Needs review"; if that label is missing, fall back to the
@@ -85,14 +100,54 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
     return out;
   };
   // A real card shows an "Allow <assistant> to …" prompt between its button and the section.
+  // Two-step cards (1.6.0): step 1 is a "Review…" button, step 2 is the
+  // "Allow xxx" button with "Deny" second. Whatever the wording, the first
+  // button on the card is Review/Allow and the second is Deny — click the
+  // first button. The loop repeats, so Review is clicked, then Allow.
   const findNext = () => {
-    for (const scope of scopes()) {
-      for (const btn of allowButtons(scope)) {
-        for (let el = btn.parentElement; el && el !== scope.parentElement; el = el.parentElement) {
-          const title = text(el).split("\n").map((s) => s.trim()).find((s) => /^Allow .+ to /.test(s));
-          if (title) return { btn, title };
-        }
+    const titleFor = (btn) => {
+      for (let el = btn.parentElement, up = 0; el && up < 6; el = el.parentElement, up++) {
+        const line = text(el).split("\n").map((x) => x.trim())
+          .find((x) => /^(Allow .+ to |Computer [Cc]ontrol|Needs approval|Needs review)/.test(x));
+        if (line) return line;
       }
+      return anyLabel(btn);
+    };
+    // Priority (1.7.0): Always first — it is not always the first button.
+    // Any visible button whose label mentions Always wins over Allow xxx.
+    for (const btn of allButtons(document)) {
+      if (/\balways\b/i.test(anyLabel(btn)) && anyLabel(btn).length < 80) {
+        return { btn, title: titleFor(btn), step: "always" };
+      }
+    }
+    // Then any visible Allow xxx button. If it has a dropdown toggle, the
+    // loop opens the dropdown and picks Always inside it before Allow.
+    for (const btn of allowButtons(document)) {
+      if (btn.offsetParent !== null || btn.getClientRects().length > 0) {
+        return { btn, title: titleFor(btn), step: "allow" };
+      }
+    }
+    // Step 1: any visible Review xxx button opens the card.
+    for (const btn of allButtons(document)) {
+      if (/^review\b/i.test(anyLabel(btn)) && anyLabel(btn).length < 80) {
+        return { btn, title: titleFor(btn), step: "review" };
+      }
+    }
+    // Fallback, wording unknown: inside an approval card (Needs review /
+    // Needs approval, with a Deny button), click the FIRST button that is
+    // not Deny/Cancel/Close. First = Review or Allow, second = Deny.
+    const skip = /^(deny|cancel|close|dismiss|show details|hide details)\b/i;
+    const containers = [...document.querySelectorAll("section, aside, dialog, [role=dialog], [aria-label], div")]
+      .filter((el) => /Needs (review|approval)/.test(text(el)))
+      .filter((el) => allButtons(el).some((b) => /^deny\b/i.test(anyLabel(b))))
+      .sort((a, b) => text(a).length - text(b).length);
+    for (const box of containers.slice(0, 5)) {
+      const btn = allButtons(box).find((b) => !skip.test(anyLabel(b)) && anyLabel(b).length < 80);
+      if (btn) return { btn, title: titleFor(btn), step: "first" };
+    }
+    for (const scope of scopes()) {
+      const btn = allButtons(scope).find((b) => !skip.test(anyLabel(b)) && anyLabel(b).length < 80);
+      if (btn) return { btn, title: titleFor(btn), step: "first" };
     }
     return null;
   };
@@ -152,17 +207,17 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
     const next = findNext();
     if (!next || next.btn === last) break;  // nothing left, or the click didn't take
     let how = null;
-    if (/^Allow once$/.test(text(next.btn))) {
+    if (next.step === "allow" && findToggle(next.btn)) {
+      // Dropdown next to Allow may hold Always — Always is top priority.
       how = await allowAlways(next.btn);
-      // Couldn't find "Always allow": approve once rather than leave Muse stuck.
-      if (!how) { press(next.btn); how = "Allow once (no Always allow found)"; }
+      if (!how) { press(next.btn); how = `${anyLabel(next.btn)} (no Always in dropdown)`; }
     } else {
       press(next.btn);
-      how = text(next.btn);
+      how = anyLabel(next.btn);
     }
     pressed.push(`${next.title} [${how}]`);
     last = next.btn;
-    await sleep(randomDelay());
+    await sleep(next.step === "allow" || next.step === "always" ? randomDelay() : 1500);
   }
   const diag = `tab ${document.visibilityState}, sections ${scopes().length}, ` +
     `Allow buttons on page ${allowButtons(document).length}`;
