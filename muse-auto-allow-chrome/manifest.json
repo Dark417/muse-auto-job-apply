@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Muse Auto Allow",
-  "version": "1.4.0",
-  "description": "Clicks Allow on Muse approval prompts (Needs review, Computer Control, and similar cards) in an open muse.ai tab.",
+  "version": "1.5.0",
+  "description": "Clicks any Allow button (Allow, Allow once, Allow for this task, Allow computer control, ...) on Muse approval prompts in an open muse.ai tab.",
   "permissions": [
     "alarms",
     "storage",

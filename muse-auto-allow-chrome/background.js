@@ -62,15 +62,20 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const randomDelay = () => delayMinMs + Math.random() * (delayMaxMs - delayMinMs);
   const text = (el) => (el.innerText || el.textContent || "").trim();
+  const label = (el) => [text(el), el.getAttribute && el.getAttribute("aria-label"), el.getAttribute && el.getAttribute("title"), el.value]
+    .filter(Boolean).map((x) => String(x).replace(/\s+/g, " ").trim()).find((x) => /^allow\b/i.test(x)) || "";
   // Site-access cards say "Allow"; upload cards in the web app say "Allow once",
   // which always comes with a dropdown holding "Always allow" (used instead).
   // Loosened 1.4.0: any short button label starting with "Allow" counts
   // ("Allow", "Allow once", "Allow computer control", ...), not just the
   // exact two wordings. Card titles vary (e.g. Computer Control), so the
   // button text is the signal, not the card heading.
+  // 1.5.0: "Allow xxx" always matches — any label starting with Allow
+  // ("Allow", "Allow once", "Allow for this task", "Allow computer
+  // control", ...), any case, from visible text, aria-label, title, or value.
   const allowButtons = (root) =>
-    [...root.querySelectorAll("button, [role=button]")].filter(
-      (b) => /^Allow\b/.test(text(b)) && text(b).length < 60 && !b.disabled && b.getAttribute("aria-disabled") !== "true");
+    [...root.querySelectorAll("button, [role=button], a, input[type=button], input[type=submit]")].filter(
+      (b) => /^allow\b/i.test(label(b)) && label(b).length < 80 && !b.disabled && b.getAttribute("aria-disabled") !== "true");
 
   // Search only inside the "Needs review" section. Muse labels it
   // aria-label="Needs review"; if that label is missing, fall back to the
@@ -90,33 +95,23 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
   };
   // A real card shows an "Allow <assistant> to …" prompt between its button and the section.
   const findNext = () => {
-    for (const scope of scopes()) {
-      for (const btn of allowButtons(scope)) {
-        for (let el = btn.parentElement; el && el !== scope.parentElement; el = el.parentElement) {
-          const title = text(el).split("\n").map((s) => s.trim()).find((s) => /^Allow .+ to /.test(s));
-          if (title) return { btn, title };
-        }
+    const titleFor = (btn) => {
+      for (let el = btn.parentElement, up = 0; el && up < 6; el = el.parentElement, up++) {
+        const line = text(el).split("\n").map((x) => x.trim())
+          .find((x) => /^(Allow .+ to |Computer [Cc]ontrol|Needs approval)/.test(x));
+        if (line) return line;
       }
-    }
-    // Fallback (1.4.0): cards outside the "Needs review" section (e.g.
-    // Computer Control) — any visible blue "Allow…" button on the page.
-    const blueish = (el) => {
-      const cs = getComputedStyle(el);
-      for (const c of [cs.color, cs.backgroundColor, cs.borderColor]) {
-        const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || "");
-        if (m && +m[3] > +m[1] + 30 && +m[3] >= +m[2]) return true;
-      }
-      return /primary/i.test(el.className || "");
+      return label(btn);
     };
+    // Inside "Needs review": any Allow xxx button counts, no title check.
+    for (const scope of scopes()) {
+      for (const btn of allowButtons(scope)) return { btn, title: titleFor(btn) };
+    }
+    // Anywhere else on the muse.ai page: any visible Allow xxx button
+    // counts too (1.5.0 — no blue/color test, no title test).
     for (const btn of allowButtons(document)) {
-      if ((btn.offsetParent !== null || btn.getClientRects().length > 0) && blueish(btn)) {
-        let title = text(btn);
-        for (let el = btn.parentElement, up = 0; el && up < 6; el = el.parentElement, up++) {
-          const line = text(el).split("\n").map((x) => x.trim())
-            .find((x) => /^(Allow .+ to |Computer [Cc]ontrol)/.test(x));
-          if (line) { title = line; break; }
-        }
-        return { btn, title };
+      if (btn.offsetParent !== null || btn.getClientRects().length > 0) {
+        return { btn, title: titleFor(btn) };
       }
     }
     return null;
@@ -177,13 +172,13 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
     const next = findNext();
     if (!next || next.btn === last) break;  // nothing left, or the click didn't take
     let how = null;
-    if (/^Allow once$/.test(text(next.btn))) {
+    if (/^allow once$/i.test(label(next.btn))) {
       how = await allowAlways(next.btn);
       // Couldn't find "Always allow": approve once rather than leave Muse stuck.
       if (!how) { press(next.btn); how = "Allow once (no Always allow found)"; }
     } else {
       press(next.btn);
-      how = text(next.btn);
+      how = label(next.btn);
     }
     pressed.push(`${next.title} [${how}]`);
     last = next.btn;

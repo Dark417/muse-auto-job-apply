@@ -2,6 +2,11 @@
 
 All notable changes to the Muse Auto Allow Chrome extension are documented here, newest first.
 
+## 1.5.0
+
+- "Allow xxx" always matches: any button/link label starting with "Allow" (any case) counts — "Allow", "Allow once", "Allow for this task", "Allow computer control", etc. — read from visible text, `aria-label`, `title`, or `value`.
+- Removed the remaining gates: no card-title check inside "Needs review", and no blue/color test outside it. Any visible Allow button on the muse.ai page gets clicked.
+
 ## 1.4.0
 
 - Loosened matching: any short button label starting with "Allow" counts, not just exact "Allow" / "Allow once".
