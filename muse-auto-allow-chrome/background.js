@@ -113,7 +113,15 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
       }
       return anyLabel(btn);
     };
-    // Step 2 first if already open: any visible Allow xxx button.
+    // Priority (1.7.0): Always first — it is not always the first button.
+    // Any visible button whose label mentions Always wins over Allow xxx.
+    for (const btn of allButtons(document)) {
+      if (/\balways\b/i.test(anyLabel(btn)) && anyLabel(btn).length < 80) {
+        return { btn, title: titleFor(btn), step: "always" };
+      }
+    }
+    // Then any visible Allow xxx button. If it has a dropdown toggle, the
+    // loop opens the dropdown and picks Always inside it before Allow.
     for (const btn of allowButtons(document)) {
       if (btn.offsetParent !== null || btn.getClientRects().length > 0) {
         return { btn, title: titleFor(btn), step: "allow" };
@@ -199,17 +207,17 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
     const next = findNext();
     if (!next || next.btn === last) break;  // nothing left, or the click didn't take
     let how = null;
-    if (/^allow once$/i.test(label(next.btn))) {
+    if (next.step === "allow" && findToggle(next.btn)) {
+      // Dropdown next to Allow may hold Always — Always is top priority.
       how = await allowAlways(next.btn);
-      // Couldn't find "Always allow": approve once rather than leave Muse stuck.
-      if (!how) { press(next.btn); how = "Allow once (no Always allow found)"; }
+      if (!how) { press(next.btn); how = `${anyLabel(next.btn)} (no Always in dropdown)`; }
     } else {
       press(next.btn);
       how = anyLabel(next.btn);
     }
     pressed.push(`${next.title} [${how}]`);
     last = next.btn;
-    await sleep(next.step === "allow" ? randomDelay() : 1500);
+    await sleep(next.step === "allow" || next.step === "always" ? randomDelay() : 1500);
   }
   const diag = `tab ${document.visibilityState}, sections ${scopes().length}, ` +
     `Allow buttons on page ${allowButtons(document).length}`;

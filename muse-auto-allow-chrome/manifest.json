@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Muse Auto Allow",
-  "version": "1.6.0",
-  "description": "Two-step auto-allow for Muse approval cards in an open muse.ai tab: clicks Review, then the first button (Allow xxx; Deny is second).",
+  "version": "1.7.0",
+  "description": "Auto-allow for Muse approval cards in an open muse.ai tab: Always first (incl. dropdown), then Allow xxx, then Review / first button.",
   "permissions": [
     "alarms",
     "storage",

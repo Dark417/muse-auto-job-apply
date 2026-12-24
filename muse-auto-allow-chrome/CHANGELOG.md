@@ -2,6 +2,11 @@
 
 All notable changes to the Muse Auto Allow Chrome extension are documented here, newest first.
 
+## 1.7.0
+
+- Priority order: **Always** first (it is not always the first button), then **Allow xxx**, then **Review…** / the first button on the card. Deny is never clicked.
+- If the Allow button has a dropdown toggle, the dropdown is opened and **Always** inside it is picked before falling back to Allow itself (previously only "Allow once" cards went through the dropdown).
+
 ## 1.6.0
 
 - Two-step cards: step 1 "Review…" is clicked first, then step 2 "Allow xxx". The pass loop repeats, so both steps happen in one pass.

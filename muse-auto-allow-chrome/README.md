@@ -84,7 +84,8 @@ A Chrome extension that approves Muse's requests on muse.ai (for example, upload
 - Every **30 seconds** it checks your open muse.ai tabs and approves every waiting request, 0.5–1 second apart (randomized).
 - Blue button says **"Allow"**: it clicks it.
 - Blue button says **"Allow once"**: that means there's a dropdown next to it. It opens the dropdown and clicks **"Always allow"** instead of "Allow once", so that site doesn't ask again. Only if "Always allow" can't be found does it click "Allow once", so Muse doesn't get stuck.
-- Two-step cards: **"Review…"** is clicked first, then **"Allow xxx"** ("Allow", "Allow once", "Allow for this task", "Allow computer control").
+- Priority: **Always** first (including Always inside the dropdown next to Allow — Always is not always the first button), then **"Allow xxx"** ("Allow", "Allow once", "Allow for this task", "Allow computer control").
+- Two-step cards: **"Review…"** is clicked first, then the same Always → Allow priority applies on step 2.
 - If the wording matches neither, the first button on the approval card is clicked — first is Review or Allow, second is Deny.
 - ⚠️ It approves **every** request, not just uploads. To approve only uploads, see "Customize".
 
