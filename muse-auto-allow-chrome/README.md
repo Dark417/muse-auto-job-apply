@@ -7,7 +7,8 @@
 - 每 **30 秒**检查一次打开着的 muse.ai 标签页，把所有待批准的请求都批准掉，每次点击之间随机间隔 0.5–1 秒。
 - 蓝色按钮写 **"Allow"**：直接点。
 - 蓝色按钮写 **"Allow once"**：说明旁边有下拉菜单。它会打开下拉菜单，点 **"Always allow"**（永远允许），不点 "Allow once"。这样同一个网站以后就不再问。万一找不到 "Always allow"，才退回去点 "Allow once"，免得 Muse 卡住。
-- 按钮只要以 **"Allow"** 开头就点："Allow"、"Allow once"、"Allow for this task"、"Allow computer control" 都算，页面任何位置都点。
+- 两步卡：先点 **"Review…"**，再点 **"Allow xxx"**（"Allow"、"Allow once"、"Allow for this task"、"Allow computer control" 都算）。
+- 文字对不上时：批准卡里第一个按钮就是 Review 或 Allow，第二个是 Deny，直接点第一个。
 - ⚠️ 它会批准**所有**请求，不只是上传。只想批准上传，见下面"自定义"。
 
 ## 安装（只需一次）
@@ -83,7 +84,8 @@ A Chrome extension that approves Muse's requests on muse.ai (for example, upload
 - Every **30 seconds** it checks your open muse.ai tabs and approves every waiting request, 0.5–1 second apart (randomized).
 - Blue button says **"Allow"**: it clicks it.
 - Blue button says **"Allow once"**: that means there's a dropdown next to it. It opens the dropdown and clicks **"Always allow"** instead of "Allow once", so that site doesn't ask again. Only if "Always allow" can't be found does it click "Allow once", so Muse doesn't get stuck.
-- Any button whose label starts with **"Allow"** gets clicked — "Allow", "Allow once", "Allow for this task", "Allow computer control" — anywhere on the muse.ai page.
+- Two-step cards: **"Review…"** is clicked first, then **"Allow xxx"** ("Allow", "Allow once", "Allow for this task", "Allow computer control").
+- If the wording matches neither, the first button on the approval card is clicked — first is Review or Allow, second is Deny.
 - ⚠️ It approves **every** request, not just uploads. To approve only uploads, see "Customize".
 
 ## Install (once)

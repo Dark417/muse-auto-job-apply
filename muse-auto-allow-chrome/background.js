@@ -64,6 +64,12 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
   const text = (el) => (el.innerText || el.textContent || "").trim();
   const label = (el) => [text(el), el.getAttribute && el.getAttribute("aria-label"), el.getAttribute && el.getAttribute("title"), el.value]
     .filter(Boolean).map((x) => String(x).replace(/\s+/g, " ").trim()).find((x) => /^allow\b/i.test(x)) || "";
+  const anyLabel = (el) => [text(el), el.getAttribute && el.getAttribute("aria-label"), el.getAttribute && el.getAttribute("title"), el.value]
+    .filter(Boolean).map((x) => String(x).replace(/\s+/g, " ").trim()).find(Boolean) || "";
+  const allButtons = (root) =>
+    [...root.querySelectorAll("button, [role=button], a, input[type=button], input[type=submit]")]
+      .filter((b) => !b.disabled && b.getAttribute("aria-disabled") !== "true"
+        && (b.offsetParent !== null || b.getClientRects().length > 0));
   // Site-access cards say "Allow"; upload cards in the web app say "Allow once",
   // which always comes with a dropdown holding "Always allow" (used instead).
   // Loosened 1.4.0: any short button label starting with "Allow" counts
@@ -94,25 +100,46 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
     return out;
   };
   // A real card shows an "Allow <assistant> to …" prompt between its button and the section.
+  // Two-step cards (1.6.0): step 1 is a "Review…" button, step 2 is the
+  // "Allow xxx" button with "Deny" second. Whatever the wording, the first
+  // button on the card is Review/Allow and the second is Deny — click the
+  // first button. The loop repeats, so Review is clicked, then Allow.
   const findNext = () => {
     const titleFor = (btn) => {
       for (let el = btn.parentElement, up = 0; el && up < 6; el = el.parentElement, up++) {
         const line = text(el).split("\n").map((x) => x.trim())
-          .find((x) => /^(Allow .+ to |Computer [Cc]ontrol|Needs approval)/.test(x));
+          .find((x) => /^(Allow .+ to |Computer [Cc]ontrol|Needs approval|Needs review)/.test(x));
         if (line) return line;
       }
-      return label(btn);
+      return anyLabel(btn);
     };
-    // Inside "Needs review": any Allow xxx button counts, no title check.
-    for (const scope of scopes()) {
-      for (const btn of allowButtons(scope)) return { btn, title: titleFor(btn) };
-    }
-    // Anywhere else on the muse.ai page: any visible Allow xxx button
-    // counts too (1.5.0 — no blue/color test, no title test).
+    // Step 2 first if already open: any visible Allow xxx button.
     for (const btn of allowButtons(document)) {
       if (btn.offsetParent !== null || btn.getClientRects().length > 0) {
-        return { btn, title: titleFor(btn) };
+        return { btn, title: titleFor(btn), step: "allow" };
       }
+    }
+    // Step 1: any visible Review xxx button opens the card.
+    for (const btn of allButtons(document)) {
+      if (/^review\b/i.test(anyLabel(btn)) && anyLabel(btn).length < 80) {
+        return { btn, title: titleFor(btn), step: "review" };
+      }
+    }
+    // Fallback, wording unknown: inside an approval card (Needs review /
+    // Needs approval, with a Deny button), click the FIRST button that is
+    // not Deny/Cancel/Close. First = Review or Allow, second = Deny.
+    const skip = /^(deny|cancel|close|dismiss|show details|hide details)\b/i;
+    const containers = [...document.querySelectorAll("section, aside, dialog, [role=dialog], [aria-label], div")]
+      .filter((el) => /Needs (review|approval)/.test(text(el)))
+      .filter((el) => allButtons(el).some((b) => /^deny\b/i.test(anyLabel(b))))
+      .sort((a, b) => text(a).length - text(b).length);
+    for (const box of containers.slice(0, 5)) {
+      const btn = allButtons(box).find((b) => !skip.test(anyLabel(b)) && anyLabel(b).length < 80);
+      if (btn) return { btn, title: titleFor(btn), step: "first" };
+    }
+    for (const scope of scopes()) {
+      const btn = allButtons(scope).find((b) => !skip.test(anyLabel(b)) && anyLabel(b).length < 80);
+      if (btn) return { btn, title: titleFor(btn), step: "first" };
     }
     return null;
   };
@@ -178,11 +205,11 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
       if (!how) { press(next.btn); how = "Allow once (no Always allow found)"; }
     } else {
       press(next.btn);
-      how = label(next.btn);
+      how = anyLabel(next.btn);
     }
     pressed.push(`${next.title} [${how}]`);
     last = next.btn;
-    await sleep(randomDelay());
+    await sleep(next.step === "allow" ? randomDelay() : 1500);
   }
   const diag = `tab ${document.visibilityState}, sections ${scopes().length}, ` +
     `Allow buttons on page ${allowButtons(document).length}`;

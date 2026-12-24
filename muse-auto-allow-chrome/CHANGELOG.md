@@ -2,6 +2,11 @@
 
 All notable changes to the Muse Auto Allow Chrome extension are documented here, newest first.
 
+## 1.6.0
+
+- Two-step cards: step 1 "Review…" is clicked first, then step 2 "Allow xxx". The pass loop repeats, so both steps happen in one pass.
+- Wording-independent fallback: inside an approval card (Needs review / Needs approval with a Deny button), the FIRST button that is not Deny/Cancel/Close gets clicked — first is Review or Allow, second is Deny.
+
 ## 1.5.0
 
 - "Allow xxx" always matches: any button/link label starting with "Allow" (any case) counts — "Allow", "Allow once", "Allow for this task", "Allow computer control", etc. — read from visible text, `aria-label`, `title`, or `value`.
