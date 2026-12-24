@@ -64,9 +64,13 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
   const text = (el) => (el.innerText || el.textContent || "").trim();
   // Site-access cards say "Allow"; upload cards in the web app say "Allow once",
   // which always comes with a dropdown holding "Always allow" (used instead).
+  // Loosened 1.4.0: any short button label starting with "Allow" counts
+  // ("Allow", "Allow once", "Allow computer control", ...), not just the
+  // exact two wordings. Card titles vary (e.g. Computer Control), so the
+  // button text is the signal, not the card heading.
   const allowButtons = (root) =>
     [...root.querySelectorAll("button, [role=button]")].filter(
-      (b) => /^Allow( once)?$/.test(text(b)) && !b.disabled && b.getAttribute("aria-disabled") !== "true");
+      (b) => /^Allow\b/.test(text(b)) && text(b).length < 60 && !b.disabled && b.getAttribute("aria-disabled") !== "true");
 
   // Search only inside the "Needs review" section. Muse labels it
   // aria-label="Needs review"; if that label is missing, fall back to the
@@ -92,6 +96,27 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
           const title = text(el).split("\n").map((s) => s.trim()).find((s) => /^Allow .+ to /.test(s));
           if (title) return { btn, title };
         }
+      }
+    }
+    // Fallback (1.4.0): cards outside the "Needs review" section (e.g.
+    // Computer Control) — any visible blue "Allow…" button on the page.
+    const blueish = (el) => {
+      const cs = getComputedStyle(el);
+      for (const c of [cs.color, cs.backgroundColor, cs.borderColor]) {
+        const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || "");
+        if (m && +m[3] > +m[1] + 30 && +m[3] >= +m[2]) return true;
+      }
+      return /primary/i.test(el.className || "");
+    };
+    for (const btn of allowButtons(document)) {
+      if ((btn.offsetParent !== null || btn.getClientRects().length > 0) && blueish(btn)) {
+        let title = text(btn);
+        for (let el = btn.parentElement, up = 0; el && up < 6; el = el.parentElement, up++) {
+          const line = text(el).split("\n").map((x) => x.trim())
+            .find((x) => /^(Allow .+ to |Computer [Cc]ontrol)/.test(x));
+          if (line) { title = line; break; }
+        }
+        return { btn, title };
       }
     }
     return null;

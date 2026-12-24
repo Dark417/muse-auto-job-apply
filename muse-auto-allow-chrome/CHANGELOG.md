@@ -2,6 +2,11 @@
 
 All notable changes to the Muse Auto Allow Chrome extension are documented here, newest first.
 
+## 1.4.0
+
+- Loosened matching: any short button label starting with "Allow" counts, not just exact "Allow" / "Allow once".
+- Cards outside the "Needs review" section (e.g. Computer Control) are now caught too: any visible blue "Allow…" button on the muse.ai page gets clicked.
+
 ## 1.3.0
 
 - Check interval: `2 minutes` → `30 seconds` (`INTERVAL_MIN` from `2` to `0.5`, Chrome's fastest allowed alarm period).
