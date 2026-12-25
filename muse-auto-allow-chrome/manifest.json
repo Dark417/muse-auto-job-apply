@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Muse Auto Allow",
-  "version": "1.7.0",
-  "description": "Auto-allow for Muse approval cards in an open muse.ai tab: Always first (incl. dropdown), then Allow xxx, then Review / first button.",
+  "version": "1.8.0",
+  "description": "Auto-allow for Muse approval cards, in the background: keeps a pinned muse.ai keeper tab, Always first (incl. dropdown), then Allow xxx, then Review / first button.",
   "permissions": [
     "alarms",
     "storage",
-    "scripting"
+    "scripting",
+    "tabs",
+    "idle"
   ],
   "host_permissions": [
     "https://muse.ai/*"

@@ -2,6 +2,13 @@
 
 All notable changes to the Muse Auto Allow Chrome extension are documented here, newest first.
 
+## 1.8.0
+
+- Background keeper: the extension keeps its own pinned, inactive muse.ai tab, so approvals clear without the user sitting on the muse.ai interface. The keeper tab is marked non-discardable (Chrome Memory Saver cannot freeze it), is reloaded in the background when discarded or stale (every 5 minutes) so fresh cards render, and is the only tab ever reloaded — user tabs are never touched or focused.
+- If the Approvals panel is closed (cards not in the DOM), the pass opens it itself by clicking the Approvals / Needs review button, then rescans.
+- A pass runs immediately on browser start and on wake/unlock, clearing any backlog that piled up while the computer slept. Nothing can run while the computer itself is asleep; on wake it clears by itself, no tab switch needed.
+- New permissions: `tabs` (keeper tab) and `idle` (wake detection).
+
 ## 1.7.0
 
 - Priority order: **Always** first (it is not always the first button), then **Allow xxx**, then **Review…** / the first button on the card. Deny is never clicked.

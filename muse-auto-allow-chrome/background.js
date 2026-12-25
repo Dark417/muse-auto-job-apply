@@ -1,11 +1,22 @@
-// Every INTERVAL minutes, allows every pending approval in open muse.ai tabs
+// Every INTERVAL minutes, allows every pending approval in muse.ai tabs
 // ("always allow for this website" when the card offers it).
+//
+// 1.8.0 background keeper: the plugin no longer depends on the user sitting
+// on the muse.ai interface. It keeps its own pinned background muse.ai
+// tab (created inactive, never steals focus, marked non-discardable so
+// Chrome Memory Saver cannot freeze it), reloads that keeper tab when it
+// goes stale so fresh approval cards render, opens the Approvals panel in
+// the page when it is closed, and runs a pass immediately on wake/unlock.
+// It still cannot run while the computer itself is asleep — nothing can —
+// but on wake it clears the backlog by itself, no tab switch needed.
 
 const INTERVAL_MIN = 0.5;
 const CLICK_DELAY_MIN_MS = 500;
 const CLICK_DELAY_MAX_MS = 1000;
 const MAX_CLICKS_PER_PASS = 30;
 const MUSE_URLS = ["https://muse.ai/*"];
+const MUSE_HOME = "https://muse.ai/";
+const KEEPER_RELOAD_MIN = 5; // reload the background keeper tab this often
 const LOG_LIMIT = 200;
 
 // Runs every time the service worker starts; only creates what is missing.
@@ -19,8 +30,29 @@ async function setup() {
   }
 }
 
+chrome.runtime.onInstalled.addListener(() => { setup().then(pass); });
+chrome.runtime.onStartup.addListener(() => { setup().then(pass); });
+
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name !== "pass") return;
+  const { enabled } = await chrome.storage.local.get("enabled");
+  if (enabled) await pass();
+});
+
+// Wake / unlock: clear whatever piled up while the machine slept, at once,
+// without waiting for the user to switch to the muse.ai interface.
+if (chrome.idle && chrome.idle.onStateChanged) {
+  chrome.idle.setDetectionInterval(60);
+  chrome.idle.onStateChanged.addListener(async (state) => {
+    if (state !== "active") return;
+    const { enabled } = await chrome.storage.local.get("enabled");
+    if (enabled) await pass();
+  });
+}
+
+// A muse.ai tab finishing loading may be showing fresh cards.
+chrome.tabs.onUpdated.addListener(async (_tabId, info, tab) => {
+  if (info.status !== "complete" || !tab.url || !tab.url.startsWith("https://muse.ai/")) return;
   const { enabled } = await chrome.storage.local.get("enabled");
   if (enabled) await pass();
 });
@@ -29,8 +61,46 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg === "runNow") { pass().then(reply); return true; }
 });
 
+// Make sure a background keeper tab exists and no muse.ai tab can be
+// discarded/frozen by Memory Saver. Returns the tab list to scan.
+async function ensureKeeperTab() {
+  let tabs = await chrome.tabs.query({ url: MUSE_URLS });
+  const { keeperTabId } = await chrome.storage.local.get("keeperTabId");
+  let keeper = tabs.find((t) => t.id === keeperTabId);
+  if (!keeper) {
+    keeper = await chrome.tabs.create({ url: MUSE_HOME, active: false, pinned: true });
+    await chrome.storage.local.set({ keeperTabId: keeper.id, keeperReloadedAt: Date.now() });
+    await log("Keeper tab created in background (pinned, inactive)");
+    tabs = await chrome.tabs.query({ url: MUSE_URLS });
+  }
+  for (const tab of tabs) {
+    try { await chrome.tabs.update(tab.id, { autoDiscardable: false }); } catch (e) { /* older Chrome */ }
+  }
+  // Reload a discarded keeper, and refresh a stale inactive keeper so new
+  // approval cards render instead of waiting for the user to focus the tab.
+  // Only the plugin's own keeper tab is ever reloaded — never a user tab,
+  // and never while it is the active tab the user is looking at.
+  const { keeperReloadedAt = 0 } = await chrome.storage.local.get("keeperReloadedAt");
+  const stale = Date.now() - keeperReloadedAt > KEEPER_RELOAD_MIN * 60 * 1000;
+  if (keeper && !keeper.active && (keeper.discarded || stale)) {
+    try {
+      await chrome.tabs.reload(keeper.id);
+      await chrome.storage.local.set({ keeperReloadedAt: Date.now() });
+      await log(keeper.discarded ? "Keeper tab was discarded, reloaded" : "Keeper tab refreshed in background");
+    } catch (e) { await log(`Keeper reload error: ${e.message}`); }
+  }
+  return tabs;
+}
+
+let passing = false;
 async function pass() {
-  const tabs = await chrome.tabs.query({ url: MUSE_URLS });
+  if (passing) return;
+  passing = true;
+  try { await passInner(); } finally { passing = false; }
+}
+
+async function passInner() {
+  const tabs = await ensureKeeperTab();
   if (tabs.length === 0) return log("No muse.ai tab open");
   let total = 0;
   for (const tab of tabs) {
@@ -200,6 +270,16 @@ async function clickAllowButtons(delayMinMs, delayMaxMs, maxClicks) {
     press(option.closest('[role^=menuitem], [role=option], button, li, a') || option);
     return label;
   };
+
+  // 1.8.0: if the Approvals panel is closed, the cards are not in the DOM
+  // and nothing can be clicked — that is why a background tab used to sit
+  // idle until the user switched to it. Open the panel ourselves: click a
+  // button labelled Approvals / Needs review (the shield tab), then rescan.
+  if (!scopes().length && !allowButtons(document).length) {
+    const opener = allButtons(document).find((b) =>
+      /^(approvals|needs review|needs approval)\b/i.test(anyLabel(b)) && anyLabel(b).length < 80);
+    if (opener) { press(opener); await sleep(1500); }
+  }
 
   const pressed = [];
   let last = null;
