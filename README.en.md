@@ -21,6 +21,41 @@ There are three common ways to source roles:
 - Pros: broad coverage, new roles show up fast.
 - Cons: the same role gets reposted everywhere, so dedupe matters.
 
+#### Update: search LinkedIn in your own Chrome (Mac desktop, recommended)
+
+You no longer need Muse to "raw-search" LinkedIn from a background cloud browser.
+
+On your Mac, open the Chrome you already use, install the **Muse for Chrome** extension (https://muse.ai/chrome-extension), open it, and turn on **Use this browser**. Muse then reads the pages you are already signed in to, working in **background tabs** of your own Chrome:
+
+- It never takes your mouse, keyboard, or window focus. You keep working.
+- At most **3 tabs**, reused over and over: when one slice finishes, the same tab moves to the next slice instead of opening new tabs.
+- Set the keywords once: group target titles into Boolean "buckets" joined with OR (for example, an AI bucket and a backend/full-stack/platform/data bucket), plus location, posting date (sweep the past month first, then only the last 22–24 hours daily), seniority, and full-time filters.
+- Muse reads the results page by page, opens each posting, and **saves the external apply link to its own log** for roles that pass the filter. That means saved to the log — never clicking LinkedIn's Save button, never Easy Apply.
+- Progress is recorded per bucket × location, so every run resumes where the last one stopped and never re-searches finished pages.
+- On any security check, CAPTCHA, rate limit, or sign-in loss, that lane stops immediately and waits for you. No forcing through.
+
+Why this is safer: it uses your real signed-in session, your real browser, and a human-like paging pace, instead of script-style raw searching from the background. The risk of a temporary restriction or an account ban drops a lot. No automation is risk-free, so keep the pace slow, the filters strict, and stop on the first warning sign.
+
+### Architecture update: sourcing and applying fully decoupled
+
+The system now runs in two layers that never block each other:
+
+**Layer 1: three sourcing lanes that only find and save.**
+
+1. **Lane A · LinkedIn**: the 3 background tabs above, sweeping in parallel by keyword bucket × location, saving external apply links.
+2. **Lane B · Top-company lists**: industry Top 100/300/500 lists, swept company by company on official careers pages.
+3. **Lane C · Everything else**: Greenhouse and similar ATS boards, plus any role without a clear source.
+
+Everything the three lanes find goes into one **candidate queue** and passes a gate before anyone applies: dedupe (never the same req ID twice), blacklists (companies that explicitly refuse sponsorship or have shown a CAPTCHA are out), per-company caps, and freshness (within 30 days).
+
+**Layer 2: another 3–5 applying lanes that only apply.**
+
+- Applying lanes never search. They take pre-screened roles from the queue and submit on the company's own site.
+- One window works one company, and every role is claimed in the log before its window opens, so two lanes can never submit the same role.
+- All applying lanes share one pace cap: one at a time, human-like pauses, a hard hourly ceiling, never bursts.
+
+Why decouple: sourcing speed no longer gates applying, and a stuck application (a sign-in wall, a CAPTCHA) never stops new roles from being found. If one lane breaks, only that lane stops; the rest keep running.
+
 ### Way 2: look directly at Greenhouse (and similar ATS boards)
 
 - Many companies run their careers pages on Greenhouse, Lever, Ashby, Workday, and similar systems.
