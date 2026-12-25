@@ -2,15 +2,25 @@
 
 All notable changes to the Muse Auto Allow Chrome extension are documented here, newest first.
 
+## 1.7.0
+
+- Priority order: **Always** first (it is not always the first button), then **Allow xxx**, then **Review…** / the first button on the card. Deny is never clicked.
+- If the Allow button has a dropdown toggle, the dropdown is opened and **Always** inside it is picked before falling back to Allow itself (previously only "Allow once" cards went through the dropdown).
+
+## 1.6.0
+
+- Two-step cards: step 1 "Review…" is clicked first, then step 2 "Allow xxx". The pass loop repeats, so both steps happen in one pass.
+- Wording-independent fallback: inside an approval card (Needs review / Needs approval with a Deny button), the FIRST button that is not Deny/Cancel/Close gets clicked — first is Review or Allow, second is Deny.
+
 ## 1.5.0
 
-- No need to stay on the Approvals (shield) page any more. When a check sees Muse's "needs approval" notice in the main chat, it clicks **Review**, waits for the right-hand panel, switches to the shield tab, then approves as usual. With no notice, it doesn't touch the page.
+- "Allow xxx" always matches: any button/link label starting with "Allow" (any case) counts — "Allow", "Allow once", "Allow for this task", "Allow computer control", etc. — read from visible text, `aria-label`, `title`, or `value`.
+- Removed the remaining gates: no card-title check inside "Needs review", and no blue/color test outside it. Any visible Allow button on the muse.ai page gets clicked.
 
 ## 1.4.0
 
-- Check interval: `30 seconds` → `10 seconds`. Chrome alarms can't fire faster than every 30 seconds, so each alarm now runs 3 scans, 10 seconds apart (`SCAN_EVERY_MS`).
-- Scans never overlap, so a slow scan can't click the same prompt twice.
-- The log keeps 600 lines instead of 200, to cover the same length of time.
+- Loosened matching: any short button label starting with "Allow" counts, not just exact "Allow" / "Allow once".
+- Cards outside the "Needs review" section (e.g. Computer Control) are now caught too: any visible blue "Allow…" button on the muse.ai page gets clicked.
 
 ## 1.3.0
 
