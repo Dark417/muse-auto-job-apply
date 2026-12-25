@@ -2,85 +2,26 @@
 
 # Muse Auto Job Apply
 
-## Step one, and the most important step: job sourcing
+## Index (start here)
 
-Whether auto-apply works at all is decided by **sourcing** — how you find the roles.
+1. [What this is](#1-what-this-is) — what this project does, **read this first**
+2. [Setup](#2-setup-follow-along) — follow the numbered steps, **key section**
+3. [Job sourcing](#3-job-sourcing--the-most-important-step) — the step that decides everything, **key section**
+4. [Recent strategy updates](#4-recent-strategy-updates-december-2026) — field-tested lessons, read when you have time
+5. [Problems?](#5-problems)
+6. [Optional extras](#6-optional-extras)
 
-**Filter, target, and find the target roles** is the most important part of the whole system.
+| Total applications | OAs | Interviews |
+|---:|---:|---:|
+| 4,992 | 18 | 14 |
 
-Submitting is just filling in forms, and Muse fills forms fast.
+![Daily applications](docs/daily-applications.svg)
 
-What decides the outcome is which roles you point it at: on-target, fresh, never applied to before, at companies that will actually consider someone like you.
-
-There are three common ways to source roles:
-
-### Way 1: search on LinkedIn
-
-- Search LinkedIn by title, location, and posting date.
-- LinkedIn is only for **discovering** roles. Once you find one, apply on the company's own site — no "Easy Apply".
-- Pros: broad coverage, new roles show up fast.
-- Cons: the same role gets reposted everywhere, so dedupe matters.
-
-#### Update: search LinkedIn in your own Chrome (Mac desktop, recommended)
-
-You no longer need Muse to "raw-search" LinkedIn from a background cloud browser.
-
-On your Mac, open the Chrome you already use, install the **Muse for Chrome** extension (https://muse.ai/chrome-extension), open it, and turn on **Use this browser**. Muse then reads the pages you are already signed in to, working in **background tabs** of your own Chrome:
-
-- It never takes your mouse, keyboard, or window focus. You keep working.
-- At most **3 tabs**, reused over and over: when one slice finishes, the same tab moves to the next slice instead of opening new tabs.
-- Set the keywords once: group target titles into Boolean "buckets" joined with OR (for example, an AI bucket and a backend/full-stack/platform/data bucket), plus location, posting date (sweep the past month first, then only the last 22–24 hours daily), seniority, and full-time filters.
-- Muse reads the results page by page, opens each posting, and **saves the external apply link to its own log** for roles that pass the filter. That means saved to the log — never clicking LinkedIn's Save button, never Easy Apply.
-- Progress is recorded per bucket × location, so every run resumes where the last one stopped and never re-searches finished pages.
-- On any security check, CAPTCHA, rate limit, or sign-in loss, that lane stops immediately and waits for you. No forcing through.
-
-Why this is safer: it uses your real signed-in session, your real browser, and a human-like paging pace, instead of script-style raw searching from the background. The risk of a temporary restriction or an account ban drops a lot. No automation is risk-free, so keep the pace slow, the filters strict, and stop on the first warning sign.
-
-### Architecture update: sourcing and applying fully decoupled
-
-The system now runs in two layers that never block each other:
-
-**Layer 1: three sourcing lanes that only find and save.**
-
-1. **Lane A · LinkedIn**: the 3 background tabs above, sweeping in parallel by keyword bucket × location, saving external apply links.
-2. **Lane B · Top-company lists**: industry Top 100/300/500 lists, swept company by company on official careers pages.
-3. **Lane C · Everything else**: Greenhouse and similar ATS boards, plus any role without a clear source.
-
-Everything the three lanes find goes into one **candidate queue** and passes a gate before anyone applies: dedupe (never the same req ID twice), blacklists (companies that explicitly refuse sponsorship or have shown a CAPTCHA are out), per-company caps, and freshness (within 30 days).
-
-**Layer 2: another 3–5 applying lanes that only apply.**
-
-- Applying lanes never search. They take pre-screened roles from the queue and submit on the company's own site.
-- One window works one company, and every role is claimed in the log before its window opens, so two lanes can never submit the same role.
-- All applying lanes share one pace cap: one at a time, human-like pauses, a hard hourly ceiling, never bursts.
-
-Why decouple: sourcing speed no longer gates applying, and a stuck application (a sign-in wall, a CAPTCHA) never stops new roles from being found. If one lane breaks, only that lane stops; the rest keep running.
-
-### Way 2: look directly at Greenhouse (and similar ATS boards)
-
-- Many companies run their careers pages on Greenhouse, Lever, Ashby, Workday, and similar systems.
-- Read those boards directly, or use Greenhouse's own in-site search to sweep many companies at once.
-- Pros: the most accurate information — posting date, refresh date, salary range, and location all come from the official page.
-- Mind the pace: Greenhouse is a good channel. Apply slowly, one at a time, and don't burn it with bursts that trigger rate limits.
-
-### Way 3: research first — build a Top-company list per industry
-
-- Research before applying: list the best companies in your target industry. Top 100, Top 300, Top 500 — any size works.
-- One list per industry, for example tech, fintech, quant, healthcare.
-- Put the list in a file, save it to GitHub, and tell Muse: "Work through this list, one company at a time."
-- Or flip it around: ask Muse to search for the top few hundred companies in an industry and generate the list itself. You review it once, then start applying.
-- With a list, applying gets an order: top-ranked companies first, then sweep downward. Every so often (say, twice a week) rescan the whole list and apply only to roles that are new since the last scan.
-
-This repo ships with two ready-made lists. Use them as-is or adapt them:
-
-- [Top 100 Tech Companies](company-lists/Top%20100%20Tech%20Companies.md)
-- [Top 100 Quant And Fintech Firms](company-lists/Top%20100%20Quant%20And%20Fintech%20Firms.md)
-
-Mix the three ways: the list gives coverage, Greenhouse gives accuracy, LinkedIn fills the gaps.
+*Stats as of December 24, 2026. Chart: applications per day, October 22 – December 24, 2026.*
 
 ---
 
-## What this is
+## 1. What this is
 
 Let **Muse** (the AI assistant at https://muse.ai) apply to jobs for you, 24 hours a day, following your rules.
 
@@ -90,41 +31,15 @@ Let **Muse** (the AI assistant at https://muse.ai) apply to jobs for you, 24 hou
 
 1. **Set Muse up once**: fill in the instruction file, upload your resume. After that, Muse finds roles and applies on its own, following your rules.
 
-2. **Install the Chrome extension and keep the computer on**: the extension auto-clicks the Allow button when a resume is uploaded, so uploads never sit waiting for you.
+2. **Work inside your own Chrome**: the Muse for Chrome extension lets Muse search in background tabs of your signed-in Chrome; the Muse Auto Allow plugin auto-clicks upload/approval Allow buttons. Keep the computer on; you never have to babysit it.
 
-3. **Verification links get clicked hourly**: "click to verify your account" emails from job sites are opened by an hourly scheduled task.
-
----
-
-## Recent strategy updates (December 2026)
-
-Full detail lives in [muse-prompt.md](muse-prompt.md). These are the lessons from the last few months of running this for real:
-
-- **Freshness counts from the refresh date.** Many postings get periodically refreshed back to the top of the board. Judge how "new" a role is by the board's refresh/updated date, not only the first-published date. Our current limit is 30 days, counted from the refresh date.
-
-- **Source first, then apply.** Find the candidate roles, filter them, and queue them up first. Then apply one by one, slowly. Don't apply the second you find something, and never fire everything at once — bursts trigger site defenses.
-
-- **Pace like a human.** One application at a time, pause a few seconds before Submit, rest a few minutes every 8–10 submissions. Slower keeps the channel alive longer.
-
-- **Dedupe at the requisition level.** Never apply to the same role twice (company + title + req ID). Check the records before applying, and recognize the same role even when the company name is spelled differently, the link changed, or it arrived via a redirect board.
-
-- **Cap every company.** Limit how many applications go to one company per day, and how many can be active at once, so you don't flood a company and get auto-rejected by its system.
-
-- **Read the sponsorship wording literally.** Skip a role only when the job description explicitly says no sponsorship or citizens/green-card holders only. Tags and guesses don't count. "We don't sponsor new work visas" and "we don't do visa transfers" are different statements — if you need a transfer, only an explicit no-transfer statement excludes you. Once a company states it plainly, blacklist the whole company and stop applying there entirely.
-
-- **Log every CAPTCHA sighting.** When a site shows a CAPTCHA, put that company on a captcha list and stop auto-applying there. Don't try to force through.
-
-- **Sign-ins run the full workflow.** One email and one password for every site: try single sign-on first, check for an existing account, create one if needed, and reset to your standard password when it doesn't match. Log exactly which step failed, and surface parked sign-ins once in the evening report instead of popping up cards all day.
-
-- **Reports are numbers only.** A simple report every two hours: applied today, yesterday, and in total. Nothing else. All work runs in the background browser, with no pop-ups.
-
-- **Count on the confirmation page.** Seeing the "application received" page after Submit is what counts as applied, and that's when it's recorded. No waiting for a confirmation email, and reports never need to sweep the inbox.
-
-- **Never invent, never guess.** Form answers come only from the profile you provided. If a required question has no truthful answer in your profile, stop and ask, or skip the role.
+3. **Sourcing and applying run separately**: three lanes only find and save roles; another 3–5 lanes only take roles from the queue and apply. Neither blocks the other (see section 3).
 
 ---
 
-## Setup (follow along)
+---
+
+## 2. Setup (follow along)
 
 **Prepare:**
 
@@ -213,7 +128,6 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 
 - Keep the computer powered on. The extension auto-clicks **Allow once** / **Allow** on resume uploads, so you don't have to sit there clicking.
 
-- **The Mac version (`muse-auto-allow-mac (deprecated)/`) is no longer used. Everything runs on the Chrome extension now.** The Mac folder stays in the repo as an archive only — don't install it.
 
 **How the Chrome extension works with Needs approval:**
 
@@ -236,7 +150,119 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 
 ---
 
-## Problems?
+---
+
+## 3. Job sourcing — the most important step
+
+Whether auto-apply works at all is decided by **sourcing** — how you find the roles.
+
+**Filter, target, and find the target roles** is the most important part of the whole system.
+
+Submitting is just filling in forms, and Muse fills forms fast.
+
+What decides the outcome is which roles you point it at: on-target, fresh, never applied to before, at companies that will actually consider someone like you.
+
+There are three common ways to source roles:
+
+### Way 1: search on LinkedIn
+
+- Search LinkedIn by title, location, and posting date.
+- LinkedIn is only for **discovering** roles. Once you find one, apply on the company's own site — no "Easy Apply".
+- Pros: broad coverage, new roles show up fast.
+- Cons: the same role gets reposted everywhere, so dedupe matters.
+
+#### Update: search LinkedIn in your own Chrome (Mac desktop, recommended)
+
+You no longer need Muse to "raw-search" LinkedIn from a background cloud browser.
+
+On your Mac, open the Chrome you already use, install the **Muse for Chrome** extension (https://muse.ai/chrome-extension), open it, and turn on **Use this browser**. Muse then reads the pages you are already signed in to, working in **background tabs** of your own Chrome:
+
+- It never takes your mouse, keyboard, or window focus. You keep working.
+- At most **3 tabs**, reused over and over: when one slice finishes, the same tab moves to the next slice instead of opening new tabs.
+- Set the keywords once: group target titles into Boolean "buckets" joined with OR (for example, an AI bucket and a backend/full-stack/platform/data bucket), plus location, posting date (sweep the past month first, then only the last 22–24 hours daily), seniority, and full-time filters.
+- Muse reads the results page by page, opens each posting, and **saves the external apply link to its own log** for roles that pass the filter. That means saved to the log — never clicking LinkedIn's Save button, never Easy Apply.
+- Progress is recorded per bucket × location, so every run resumes where the last one stopped and never re-searches finished pages.
+- On any security check, CAPTCHA, rate limit, or sign-in loss, that lane stops immediately and waits for you. No forcing through.
+
+Why this is safer: it uses your real signed-in session, your real browser, and a human-like paging pace, instead of script-style raw searching from the background. The risk of a temporary restriction or an account ban drops a lot. No automation is risk-free, so keep the pace slow, the filters strict, and stop on the first warning sign.
+
+### Architecture update: sourcing and applying fully decoupled
+
+The system now runs in two layers that never block each other:
+
+**Layer 1: three sourcing lanes that only find and save.**
+
+1. **Lane A · LinkedIn**: the 3 background tabs above, sweeping in parallel by keyword bucket × location, saving external apply links.
+2. **Lane B · Top-company lists**: industry Top 100/300/500 lists, swept company by company on official careers pages.
+3. **Lane C · Everything else**: Greenhouse and similar ATS boards, plus any role without a clear source.
+
+Everything the three lanes find goes into one **candidate queue** and passes a gate before anyone applies: dedupe (never the same req ID twice), blacklists (companies that explicitly refuse sponsorship or have shown a CAPTCHA are out), per-company caps, and freshness (within 30 days).
+
+**Layer 2: another 3–5 applying lanes that only apply.**
+
+- Applying lanes never search. They take pre-screened roles from the queue and submit on the company's own site.
+- One window works one company, and every role is claimed in the log before its window opens, so two lanes can never submit the same role.
+- All applying lanes share one pace cap: one at a time, human-like pauses, a hard hourly ceiling, never bursts.
+
+Why decouple: sourcing speed no longer gates applying, and a stuck application (a sign-in wall, a CAPTCHA) never stops new roles from being found. If one lane breaks, only that lane stops; the rest keep running.
+
+### Way 2: look directly at Greenhouse (and similar ATS boards)
+
+- Many companies run their careers pages on Greenhouse, Lever, Ashby, Workday, and similar systems.
+- Read those boards directly, or use Greenhouse's own in-site search to sweep many companies at once.
+- Pros: the most accurate information — posting date, refresh date, salary range, and location all come from the official page.
+- Mind the pace: Greenhouse is a good channel. Apply slowly, one at a time, and don't burn it with bursts that trigger rate limits.
+
+### Way 3: research first — build a Top-company list per industry
+
+- Research before applying: list the best companies in your target industry. Top 100, Top 300, Top 500 — any size works.
+- One list per industry, for example tech, fintech, quant, healthcare.
+- Put the list in a file, save it to GitHub, and tell Muse: "Work through this list, one company at a time."
+- Or flip it around: ask Muse to search for the top few hundred companies in an industry and generate the list itself. You review it once, then start applying.
+- With a list, applying gets an order: top-ranked companies first, then sweep downward. Every so often (say, twice a week) rescan the whole list and apply only to roles that are new since the last scan.
+
+This repo ships with two ready-made lists. Use them as-is or adapt them:
+
+- [Top 100 Tech Companies](company-lists/Top%20100%20Tech%20Companies.md)
+- [Top 100 Quant And Fintech Firms](company-lists/Top%20100%20Quant%20And%20Fintech%20Firms.md)
+
+Mix the three ways: the list gives coverage, Greenhouse gives accuracy, LinkedIn fills the gaps.
+
+---
+
+---
+
+## 4. Recent strategy updates (December 2026)
+
+Full detail lives in [muse-prompt.md](muse-prompt.md). These are the lessons from the last few months of running this for real:
+
+- **Freshness counts from the refresh date.** Many postings get periodically refreshed back to the top of the board. Judge how "new" a role is by the board's refresh/updated date, not only the first-published date. Our current limit is 30 days, counted from the refresh date.
+
+- **Source first, then apply.** Find the candidate roles, filter them, and queue them up first. Then apply one by one, slowly. Don't apply the second you find something, and never fire everything at once — bursts trigger site defenses.
+
+- **Pace like a human.** One application at a time, pause a few seconds before Submit, rest a few minutes every 8–10 submissions. Slower keeps the channel alive longer.
+
+- **Dedupe at the requisition level.** Never apply to the same role twice (company + title + req ID). Check the records before applying, and recognize the same role even when the company name is spelled differently, the link changed, or it arrived via a redirect board.
+
+- **Cap every company.** Limit how many applications go to one company per day, and how many can be active at once, so you don't flood a company and get auto-rejected by its system.
+
+- **Read the sponsorship wording literally.** Skip a role only when the job description explicitly says no sponsorship or citizens/green-card holders only. Tags and guesses don't count. "We don't sponsor new work visas" and "we don't do visa transfers" are different statements — if you need a transfer, only an explicit no-transfer statement excludes you. Once a company states it plainly, blacklist the whole company and stop applying there entirely.
+
+- **Log every CAPTCHA sighting.** When a site shows a CAPTCHA, put that company on a captcha list and stop auto-applying there. Don't try to force through.
+
+- **Sign-ins run the full workflow.** One email and one password for every site: try single sign-on first, check for an existing account, create one if needed, and reset to your standard password when it doesn't match. If a sign-in is not resolved within two minutes, close the tab, skip the role, and save it to a separate sign-in queue for manual batch handling — never let one login stall a whole lane, and never pop up cards all day.
+
+- **Reports are one small table.** Every two hours: for each of the three lanes (A LinkedIn / B Top companies / C Other), how many roles were saved and applied today, yesterday, and in total, plus the backlog. Nothing else. All work runs in the background, with no pop-ups.
+
+- **Count on the confirmation page.** Seeing the "application received" page after Submit is what counts as applied, and that's when it's recorded. No waiting for a confirmation email, and reports never need to sweep the inbox.
+
+- **Never invent, never guess.** Form answers come only from the profile you provided. If a required question has no truthful answer in your profile, stop and ask, or skip the role.
+
+---
+
+---
+
+## 5. Problems?
 
 | What you see | What to do |
 |---|---|
@@ -247,7 +273,9 @@ described in Part 1, then walk me through the setup checklist in Part 6.9.
 
 ---
 
-## Optional extras
+---
+
+## 6. Optional extras
 
 Not needed at the start. Add them later if you want.
 
